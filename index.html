@@ -1,160 +1,186 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b14">
-  <title>The Digital Dominion</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 16px;
-      background: #080b14;
-      color: #e8edff;
-      font-family: Arial, sans-serif;
-    }
-    main { max-width: 850px; margin: auto; }
-    h1 { text-align: center; letter-spacing: 3px; }
-    .subtitle { text-align: center; color: #8995b5; }
-    .panel {
-      background: #111827;
-      border: 1px solid #26334e;
-      border-radius: 14px;
-      padding: 18px;
-      margin: 18px 0;
-    }
-    .agents {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .agent {
-      background: #182238;
-      padding: 15px;
-      border-radius: 10px;
-      text-align: center;
-    }
-    .agent strong { display: block; margin-bottom: 6px; }
-    .agent span { color: #9aa8c9; font-size: 13px; }
-    textarea {
-      width: 100%;
-      min-height: 110px;
-      padding: 13px;
-      border-radius: 9px;
-      border: 1px solid #344361;
-      background: #080f1e;
-      color: white;
-      font: inherit;
-      resize: vertical;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 9px;
-      background: #526dff;
-      color: white;
-      font-weight: bold;
-      font-size: 16px;
-    }
-    button:disabled { opacity: .5; }
-    pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      color: #cbd6f5;
-      font: 14px/1.6 Arial, sans-serif;
-    }
-    h2 { color: #91a5ff; font-size: 18px; }
-    .status { color: #9eacd0; }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Dominion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#edf2ff;font-family:Arial,sans-serif}
+header{text-align:center;padding:28px 15px;background:#111a2d;border-bottom:1px solid #293653}
+h1{margin:0;color:#9ebaff;font-size:27px}
+.subtitle{color:#aab7d0;font-size:13px;margin-top:8px}
+main{max-width:850px;margin:auto;padding:18px}
+h2{font-size:19px;color:#a9c4ff;margin-top:25px}
+.agents{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.agent{background:#141f35;border:1px solid #293b5d;border-radius:12px;padding:14px}
+.agent strong{display:block;color:#a9c4ff;margin-bottom:5px}
+.agent small{color:#b8c3d9}
+.panel{background:#111a2d;border:1px solid #293653;border-radius:14px;padding:15px;margin-top:12px}
+textarea{width:100%;min-height:95px;background:#080e1c;color:white;border:1px solid #35496d;border-radius:9px;padding:12px;font:inherit;resize:vertical}
+button{background:#527fe0;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;font-size:15px;margin-top:10px;width:100%}
+button:disabled{opacity:.5}
+.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1c;border:1px solid #293653;border-radius:9px;padding:12px;margin-top:12px;line-height:1.5}
+.reply{border-left:3px solid #7199ed;padding:10px 12px;margin:12px 0;background:#17233a;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.status{color:#aab7d0;font-size:13px;margin-top:10px}
+footer{text-align:center;color:#74839e;padding:25px;font-size:12px}
+</style>
 </head>
 <body>
+<header>
+<h1>THE DIGITAL DOMINION</h1>
+<div class="subtitle">Five members. Four AI minds. One council.</div>
+</header>
+
 <main>
-  <h1>THE DIGITAL DOMINION</h1>
-  <p class="subtitle">A council of artificial intelligence</p>
+<h2>The Council</h2>
+<div class="agents">
+<div class="agent"><strong>ORACLE</strong><small>Research and analysis</small></div>
+<div class="agent"><strong>FORGE</strong><small>Engineering and execution</small></div>
+<div class="agent"><strong>SENTINEL</strong><small>Security and risk</small></div>
+<div class="agent"><strong>NEXUS</strong><small>Innovation and strategy</small></div>
+</div>
 
-  <section class="panel">
-    <h2>Council Members</h2>
-    <div class="agents">
-      <div class="agent"><strong>ORACLE</strong><span>Research</span></div>
-      <div class="agent"><strong>FORGE</strong><span>Engineering</span></div>
-      <div class="agent"><strong>SENTINEL</strong><span>Security</span></div>
-      <div class="agent"><strong>NEXUS</strong><span>Innovation</span></div>
-    </div>
-  </section>
+<h2>Talk to the Council</h2>
+<div class="panel">
+<p>Send a message to all four agents. Their replies will appear separately.</p>
+<textarea id="message" placeholder="Speak to your council..."></textarea>
+<button id="sendButton" onclick="sendMessage()">Send to Council</button>
+<div class="status" id="chatStatus">Ready.</div>
+<div id="chatOutput"></div>
+</div>
 
-  <section class="panel">
-    <h2>Give the council a mission</h2>
-    <textarea id="mission" placeholder="What should the council discuss or solve?"></textarea>
-    <button id="run">INITIALIZE COUNCIL</button>
-    <p class="status" id="status">Awaiting mission...</p>
-  </section>
-
-  <section id="results" class="panel hidden">
-    <h2>Agent Proposals</h2>
-    <pre id="proposals"></pre>
-    <h2>Debate and Criticism</h2>
-    <pre id="debate"></pre>
-    <h2>ATLAS — Final Decision</h2>
-    <pre id="decision"></pre>
-  </section>
+<h2>Run a Council Debate</h2>
+<div class="panel">
+<p>Give the council a mission. Each agent will propose and critique ideas before ATLAS produces a final report.</p>
+<textarea id="mission" placeholder="Enter a mission for the council..."></textarea>
+<button id="debateButton" onclick="runDebate()">Initialize Council Debate</button>
+<div class="status" id="debateStatus">Ready.</div>
+<div id="debateOutput"></div>
+</div>
 </main>
+
+<footer>Digital Dominion · Experimental AI Council</footer>
 
 <script>
 const API_URL = "https://digital-dominion-api.ilovemyspongebob5.workers.dev";
 
-const button = document.getElementById("run");
-const statusText = document.getElementById("status");
-const results = document.getElementById("results");
+let conversationHistory = [];
 
-button.addEventListener("click", async () => {
-  const mission = document.getElementById("mission").value.trim();
+function addReply(agent, response) {
+  const box = document.createElement("div");
+  box.className = "reply";
 
-  if (!mission) {
-    statusText.textContent = "Enter a mission first.";
+  const heading = document.createElement("strong");
+  heading.textContent = agent;
+  heading.style.color = "#a9c4ff";
+
+  const content = document.createElement("div");
+  content.textContent = response;
+
+  box.appendChild(heading);
+  box.appendChild(content);
+  document.getElementById("chatOutput").appendChild(box);
+}
+
+async function sendMessage() {
+  const input = document.getElementById("message");
+  const button = document.getElementById("sendButton");
+  const status = document.getElementById("chatStatus");
+  const output = document.getElementById("chatOutput");
+  const message = input.value.trim();
+
+  if (!message) {
+    status.textContent = "Write a message first.";
     return;
   }
 
   button.disabled = true;
-  statusText.textContent = "The council is working. Please wait...";
-  results.classList.add("hidden");
+  status.textContent = "The council is thinking...";
+  output.innerHTML = "";
 
   try {
-    const response = await fetch(API_URL, {
+    const response = await fetch(API_URL + "/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mission })
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        message: message,
+        history: conversationHistory
+      })
     });
 
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "The council request failed.");
+      throw new Error(data.error || "The council could not respond.");
     }
 
-    document.getElementById("proposals").textContent =
-      JSON.stringify(data.proposals, null, 2);
+    conversationHistory.push({
+      role: "user",
+      content: message
+    });
 
-    document.getElementById("debate").textContent =
-      JSON.stringify(data.debate, null, 2);
+    for (const reply of data.replies || []) {
+      addReply(reply.agent, reply.response);
+      conversationHistory.push({
+        role: "assistant",
+        content: reply.agent + ": " + reply.response
+      });
+    }
 
-    document.getElementById("decision").textContent =
-      typeof data.final_decision === "string"
-        ? data.final_decision
-        : JSON.stringify(data.final_decision, null, 2);
+    conversationHistory = conversationHistory.slice(-20);
+    input.value = "";
+    status.textContent = "The council has responded.";
 
-    results.classList.remove("hidden");
-    statusText.textContent = "Council session completed.";
   } catch (error) {
-    statusText.textContent = "Error: " + error.message;
+    status.textContent = "Error: " + error.message;
   } finally {
     button.disabled = false;
   }
-});
+}
+
+async function runDebate() {
+  const mission = document.getElementById("mission").value.trim();
+  const button = document.getElementById("debateButton");
+  const status = document.getElementById("debateStatus");
+  const output = document.getElementById("debateOutput");
+
+  if (!mission) {
+    status.textContent = "Enter a mission first.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "The council is debating...";
+  output.innerHTML = "";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({mission: mission})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Debate request failed.");
+    }
+
+    const report = document.createElement("div");
+    report.className = "output";
+    report.textContent = JSON.stringify(data, null, 2);
+    output.appendChild(report);
+    status.textContent = "Council debate completed.";
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 </script>
 </body>
 </html>
