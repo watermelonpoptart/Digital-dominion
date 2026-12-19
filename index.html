@@ -230,6 +230,38 @@ console.log("Supabase error:", error);
   }
 }
 
+async function loadAgents() {
+  const container = document.getElementById("agentsList");
+
+  if (!container) {
+    alert("Could not find agentsList on the page.");
+    return;
+  }
+
+  container.textContent = "Checking Supabase...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("agents")
+      .select("name, role, description")
+      .order("name");
+
+    if (error) {
+      container.textContent =
+        "Supabase error: " + error.message +
+        " | Code: " + error.code;
+      return;
+    }
+
+    container.textContent =
+      "Supabase returned " + data.length +
+      " agents: " + JSON.stringify(data);
+
+  } catch (e) {
+    container.textContent = "JavaScript error: " + e.message;
+  }
+}
+
 loadAgents();
 </script>
 
