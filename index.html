@@ -196,5 +196,15 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-console.log("Digital Dominion connected to Supabase!");
+console.log("supabaseClient
+  .from("agents")
+  .select("name")
+  .limit(5)
+  .then(({ data, error }) => {
+    if (error) {
+      alert("Supabase error: " + error.message);
+    } else {
+      alert("Supabase connected! Agents found: " + data.length);
+    }
+  });");
 </script>
