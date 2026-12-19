@@ -202,7 +202,8 @@ async function loadAgents() {
       .order("name");
 
     if (error) throw error;
-
+console.log("Agents returned:", data);
+console.log("Supabase error:", error);
     container.innerHTML = "";
 
     data.forEach(agent => {
