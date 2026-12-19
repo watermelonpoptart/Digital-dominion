@@ -36,11 +36,8 @@ footer{text-align:center;color:#74839e;padding:25px;font-size:12px}
 
 <main>
 <h2>The Council</h2>
-<div class="agents">
-<div class="agent"><strong>ORACLE</strong><small>Research and analysis</small></div>
-<div class="agent"><strong>FORGE</strong><small>Engineering and execution</small></div>
-<div class="agent"><strong>SENTINEL</strong><small>Security and risk</small></div>
-<div class="agent"><strong>NEXUS</strong><small>Innovation and strategy</small></div>
+<div class="agents" id="agentsList">
+  <div class="agent">Loading council members...</div>
 </div>
 
 <h2>Talk to the Council</h2>
@@ -195,18 +192,47 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-supabaseClient
-  .from("agents")
-  .select("name")
-  .limit(5)
-  .then(({ data, error }) => {
-    if (error) {
-      alert("Supabase error: " + error.message);
-    } else {
-      alert("Supabase connected! Agents found: " + data.length);
+async function loadAgents() {
+  const container = document.getElementById("agentsList");
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("agents")
+      .select("name, role, description")
+      .order("name");
+
+    if (error) throw error;
+
+    container.innerHTML = "";
+
+    data.forEach(agent => {
+      const card = document.createElement("div");
+      card.className = "agent";
+
+      const name = document.createElement("strong");
+      name.textContent = agent.name;
+
+      const role = document.createElement("small");
+      role.textContent = agent.role;
+
+      card.appendChild(name);
+      card.appendChild(role);
+      container.appendChild(card);
+    });
+
+    if (data.length === 0) {
+      container.textContent = "No agents found.";
     }
-  });
+
+  } catch (error) {
+    container.textContent = "Could not load agents: " + error.message;
+  }
+}
+
+loadAgents();
 </script>
 
 </body>
 </html>
+
+
