@@ -1,0 +1,30 @@
+
+# THE DIGITAL DOMINION
+# Version 0.1
+
+class Agent:
+    def __init__(self, name, role):
+        self.name = name
+        self.role = role
+
+    def introduce(self):
+        return f"{self.name}: Online | Role: {self.role}"
+
+
+atlas = Agent("ATLAS", "Chief Strategist")
+oracle = Agent("ORACLE", "Research")
+forge = Agent("FORGE", "Engineering")
+sentinel = Agent("SENTINEL", "Security")
+nexus = Agent("NEXUS", "Innovation")
+
+agents = [atlas, oracle, forge, sentinel, nexus]
+
+print("==============================")
+print("THE DIGITAL DOMINION")
+print("==============================")
+
+for agent in agents:
+    print(agent.introduce())
+
+print("==============================")
+print("SYSTEM INITIALIZED")
