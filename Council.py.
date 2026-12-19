@@ -1,0 +1,68 @@
+
+# THE DIGITAL DOMINION
+# COUNCIL ENGINE v0.1
+
+class Agent:
+    def __init__(self, name, specialty):
+        self.name = name
+        self.specialty = specialty
+
+    def propose(self, mission):
+        return (
+            f"{self.name} proposes an approach to: {mission}. "
+            f"My specialty is {self.specialty}."
+        )
+
+    def critique(self, other_name, proposal):
+        return (
+            f"{self.name} challenges {other_name}: "
+            f"What evidence supports this proposal? "
+            f"What weaknesses might it have?"
+        )
+
+
+agents = [
+    Agent("ORACLE", "Research"),
+    Agent("FORGE", "Engineering"),
+    Agent("SENTINEL", "Security"),
+    Agent("NEXUS", "Innovation")
+]
+
+
+def start_council(mission):
+
+    print("\n=== ROUND 1: PROPOSALS ===")
+
+    proposals = {}
+
+    for agent in agents:
+        proposals[agent.name] = agent.propose(mission)
+        print("\n" + proposals[agent.name])
+
+    print("\n=== ROUND 2: CRITICISM ===")
+
+    for agent in agents:
+        for other in agents:
+            if agent != other:
+                criticism = agent.critique(
+                    other.name,
+                    proposals[other.name]
+                )
+                print("\n" + criticism)
+
+    print("\n=== ROUND 3: REVIEW ===")
+
+    for agent in agents:
+        print(
+            f"{agent.name}: Proposal submitted for "
+            "further review."
+        )
+
+    print("\n=== ROUND 4: ATLAS REPORT ===")
+    print("All proposals and criticisms collected.")
+    print("Human review required.")
+
+
+if __name__ == "__main__":
+    mission = input("Enter your mission: ")
+    start_council(mission)
