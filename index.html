@@ -183,7 +183,6 @@ async function runDebate() {
 }
 </script>
 </body>
-</html>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -196,7 +195,7 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-console.log("supabaseClient
+supabaseClient
   .from("agents")
   .select("name")
   .limit(5)
@@ -206,5 +205,8 @@ console.log("supabaseClient
     } else {
       alert("Supabase connected! Agents found: " + data.length);
     }
-  });");
+  });
 </script>
+
+</body>
+</html>
