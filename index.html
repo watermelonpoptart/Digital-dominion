@@ -1,70 +1,160 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080b14">
-  <title>Digital Dominion</title>
+  <title>The Digital Dominion</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px;
+      padding: 24px 16px;
       background: #080b14;
       color: #e8edff;
       font-family: Arial, sans-serif;
     }
-    h1 { color: #8b9cff; }
-    .agent {
-      background: #151b2b;
-      border: 1px solid #29334d;
-      border-radius: 12px;
-      padding: 16px;
-      margin: 12px 0;
+    main { max-width: 850px; margin: auto; }
+    h1 { text-align: center; letter-spacing: 3px; }
+    .subtitle { text-align: center; color: #8995b5; }
+    .panel {
+      background: #111827;
+      border: 1px solid #26334e;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 18px 0;
     }
-    .agent h2 { margin-top: 0; }
-    .status { color: #64dca0; }
+    .agents {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .agent {
+      background: #182238;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .agent strong { display: block; margin-bottom: 6px; }
+    .agent span { color: #9aa8c9; font-size: 13px; }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid #344361;
+      background: #080f1e;
+      color: white;
+      font: inherit;
+      resize: vertical;
+    }
     button {
       width: 100%;
-      padding: 16px;
+      padding: 15px;
+      margin-top: 12px;
       border: 0;
-      border-radius: 10px;
-      background: #6578ff;
+      border-radius: 9px;
+      background: #526dff;
       color: white;
-      font-size: 16px;
       font-weight: bold;
+      font-size: 16px;
     }
+    button:disabled { opacity: .5; }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #cbd6f5;
+      font: 14px/1.6 Arial, sans-serif;
+    }
+    h2 { color: #91a5ff; font-size: 18px; }
+    .status { color: #9eacd0; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
+<main>
   <h1>THE DIGITAL DOMINION</h1>
-  <p>Independent minds. One council. One mission.</p>
+  <p class="subtitle">A council of artificial intelligence</p>
 
-  <div class="agent">
-    <h2>ORACLE</h2>
-    <p>Research and intelligence</p>
-    <p class="status">● Ready</p>
-  </div>
+  <section class="panel">
+    <h2>Council Members</h2>
+    <div class="agents">
+      <div class="agent"><strong>ORACLE</strong><span>Research</span></div>
+      <div class="agent"><strong>FORGE</strong><span>Engineering</span></div>
+      <div class="agent"><strong>SENTINEL</strong><span>Security</span></div>
+      <div class="agent"><strong>NEXUS</strong><span>Innovation</span></div>
+    </div>
+  </section>
 
-  <div class="agent">
-    <h2>FORGE</h2>
-    <p>Engineering and development</p>
-    <p class="status">● Ready</p>
-  </div>
+  <section class="panel">
+    <h2>Give the council a mission</h2>
+    <textarea id="mission" placeholder="What should the council discuss or solve?"></textarea>
+    <button id="run">INITIALIZE COUNCIL</button>
+    <p class="status" id="status">Awaiting mission...</p>
+  </section>
 
-  <div class="agent">
-    <h2>SENTINEL</h2>
-    <p>Security and protection</p>
-    <p class="status">● Ready</p>
-  </div>
+  <section id="results" class="panel hidden">
+    <h2>Agent Proposals</h2>
+    <pre id="proposals"></pre>
+    <h2>Debate and Criticism</h2>
+    <pre id="debate"></pre>
+    <h2>ATLAS — Final Decision</h2>
+    <pre id="decision"></pre>
+  </section>
+</main>
 
-  <div class="agent">
-    <h2>NEXUS</h2>
-    <p>Innovation and strategy</p>
-    <p class="status">● Ready</p>
-  </div>
+<script>
+const API_URL = "https://digital-dominion-api.ilovemyspongebob5.workers.dev";
 
-  <button onclick="alert('The Dominion interface is online!')">
-    INITIALIZE DOMINION
-  </button>
+const button = document.getElementById("run");
+const statusText = document.getElementById("status");
+const results = document.getElementById("results");
+
+button.addEventListener("click", async () => {
+  const mission = document.getElementById("mission").value.trim();
+
+  if (!mission) {
+    statusText.textContent = "Enter a mission first.";
+    return;
+  }
+
+  button.disabled = true;
+  statusText.textContent = "The council is working. Please wait...";
+  results.classList.add("hidden");
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mission })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The council request failed.");
+    }
+
+    document.getElementById("proposals").textContent =
+      JSON.stringify(data.proposals, null, 2);
+
+    document.getElementById("debate").textContent =
+      JSON.stringify(data.debate, null, 2);
+
+    document.getElementById("decision").textContent =
+      typeof data.final_decision === "string"
+        ? data.final_decision
+        : JSON.stringify(data.final_decision, null, 2);
+
+    results.classList.remove("hidden");
+    statusText.textContent = "Council session completed.";
+  } catch (error) {
+    statusText.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
