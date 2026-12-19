@@ -184,3 +184,17 @@ async function runDebate() {
 </script>
 </body>
 </html>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://impjrfajrkynsmplecoa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Digital Dominion connected to Supabase!");
+</script>
