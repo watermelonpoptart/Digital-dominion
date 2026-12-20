@@ -1,46 +1,11 @@
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital Dominion</title>
-#authScreen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #090d16;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  padding: 25px;
-}
 
-#authScreen input {
-  width: 100%;
-  max-width: 320px;
-  padding: 14px;
-  border-radius: 8px;
-  border: 1px solid #333;
-  background: #151c2b;
-  color: white;
-}
-
-#authScreen button {
-  width: 100%;
-  max-width: 320px;
-  padding: 14px;
-  border: none;
-  border-radius: 8px;
-  background: #5865f2;
-  color: white;
-  font-weight: bold;
-}
 <style>
 * { box-sizing: border-box; }
 
@@ -114,9 +79,7 @@ body {
   font-weight: bold;
 }
 
-.topbar span {
-  color: #9aafff;
-}
+.topbar span { color: #9aafff; }
 
 .messages {
   flex: 1;
@@ -131,9 +94,7 @@ body {
   color: #aeb8ce;
 }
 
-.welcome h1 {
-  color: #b3c2ff;
-}
+.welcome h1 { color: #b3c2ff; }
 
 .bubble {
   max-width: 80%;
@@ -183,9 +144,7 @@ textarea {
   font: inherit;
 }
 
-button {
-  cursor: pointer;
-}
+button { cursor: pointer; }
 
 .send {
   width: 65px;
@@ -196,14 +155,57 @@ button {
   font-size: 20px;
 }
 
-.send:disabled {
-  opacity: .5;
-}
+.send:disabled { opacity: .5; }
 
 .status {
   color: #8995ad;
   font-size: 12px;
   padding: 0 17px 10px;
+}
+
+/* LOGIN SCREEN */
+
+#authScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #090d16;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 25px;
+}
+
+#authScreen h1 { color: #a8baff; }
+
+#authScreen input {
+  width: 100%;
+  max-width: 320px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #151c2b;
+  color: white;
+}
+
+#authScreen button {
+  width: 100%;
+  max-width: 320px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #5865f2;
+  color: white;
+  font-weight: bold;
+}
+
+#authStatus {
+  max-width: 320px;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 @media(max-width:650px) {
@@ -227,24 +229,18 @@ button {
     padding: 8px 5px;
   }
 
-  .agent small {
-    font-size: 9px;
-  }
+  .agent small { font-size: 9px; }
 
-  .messages {
-    padding: 13px;
-  }
+  .messages { padding: 13px; }
 
-  .bubble {
-    max-width: 94%;
-  }
+  .bubble { max-width: 94%; }
 }
 </style>
 </head>
 
 <body>
-<div class="app">
 
+<div class="app">
   <aside class="sidebar">
     <div class="logo">DIGITAL<br>DOMINION</div>
 
@@ -283,7 +279,20 @@ button {
         onclick="sendMessage()">↑</button>
     </div>
   </main>
+</div>
 
+<!-- LOGIN SCREEN -->
+<div id="authScreen">
+  <h1>DIGITAL DOMINION</h1>
+  <h2>Welcome to the Council</h2>
+
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="signUp()">Create Account</button>
+  <button onclick="signIn()">Log In</button>
+
+  <p id="authStatus"></p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -299,10 +308,21 @@ const SUPABASE_KEY =
 "sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
 
 const supabaseClient = window.supabase.createClient(
-  async function signUp() {
-  const email = document.getElementById("email").value;
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let conversationHistory = [];
+
+async function signUp() {
+  const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const status = document.getElementById("authStatus");
+
+  if (!email || !password) {
+    status.textContent = "Enter your email and password.";
+    return;
+  }
 
   status.textContent = "Creating account...";
 
@@ -317,9 +337,14 @@ const supabaseClient = window.supabase.createClient(
 }
 
 async function signIn() {
-  const email = document.getElementById("email").value;
+  const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const status = document.getElementById("authStatus");
+
+  if (!email || !password) {
+    status.textContent = "Enter your email and password.";
+    return;
+  }
 
   status.textContent = "Logging in...";
 
@@ -329,12 +354,16 @@ async function signIn() {
   });
 
   status.textContent = error ? error.message : "Logged in!";
+
+  if (!error) {
+    document.getElementById("authScreen").style.display = "none";
+  }
 }
 
 async function checkLogin() {
-  const { data } = await supabaseClient.auth.getSession();
+  const { data, error } = await supabaseClient.auth.getSession();
 
-  if (data.session) {
+  if (!error && data.session) {
     document.getElementById("authScreen").style.display = "none";
   }
 }
@@ -346,11 +375,6 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     document.getElementById("authScreen").style.display = "none";
   }
 });
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-let conversationHistory = [];
 
 async function loadAgents() {
   const container = document.getElementById("agentsList");
@@ -368,7 +392,6 @@ async function loadAgents() {
     data.forEach(agent => {
       const card = document.createElement("div");
       card.className = "agent";
-      card.innerHTML = "";
 
       const name = document.createElement("strong");
       name.textContent = agent.name;
@@ -471,27 +494,18 @@ function handleEnter(event) {
 
 function newChat() {
   conversationHistory = [];
+
   document.getElementById("messages").innerHTML =
     '<div class="welcome" id="welcome">' +
     '<h1>Welcome to Digital Dominion</h1>' +
     '<p>Your council is ready. What shall we work on today?</p>' +
     '</div>';
+
   document.getElementById("status").textContent = "New conversation.";
 }
 
 loadAgents();
 </script>
+
 </body>
-  <div id="authScreen">
-  <h1>DIGITAL DOMINION</h1>
-  <h2>Welcome to the Council</h2>
-
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password">
-
-  <button onclick="signUp()">Create Account</button>
-  <button onclick="signIn()">Log In</button>
-
-  <p id="authStatus"></p>
-</div>
 </html>
