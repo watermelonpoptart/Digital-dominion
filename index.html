@@ -247,7 +247,9 @@ button { cursor: pointer; }
     <button class="new-chat" onclick="newChat()">
       + New Chat
     </button>
-
+<button class="new-chat" onclick="logout()">
+  Log Out
+</button>
     <h3>Your Council</h3>
     <div id="agentsList">
       <div class="agent">Loading council...</div>
@@ -495,6 +497,17 @@ function handleEnter(event) {
 }
 
 function newChat() {
+async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  document.getElementById("authScreen").style.display = "flex";
+  document.getElementById("authStatus").textContent = "You have logged out.";
+}  
   conversationHistory = [];
 
   document.getElementById("messages").innerHTML =
