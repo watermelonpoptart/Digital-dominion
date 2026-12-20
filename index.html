@@ -1129,7 +1129,8 @@ async function sendMessage() {
     status.textContent = data.agent + " responded.";
 
   } catch (error) {
-    status.textContent = "Error: " + error.message;
+    status.textContent = "Error: " + error.message + " | Check connection and CORS.";
+console.error("DOMERIDIAN chat error:", error);
   } finally {
     button.disabled = false;
     input.focus();
