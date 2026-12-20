@@ -7,7 +7,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital Dominion</title>
+#authScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #090d16;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 25px;
+}
 
+#authScreen input {
+  width: 100%;
+  max-width: 320px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #151c2b;
+  color: white;
+}
+
+#authScreen button {
+  width: 100%;
+  max-width: 320px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #5865f2;
+  color: white;
+  font-weight: bold;
+}
 <style>
 * { box-sizing: border-box; }
 
@@ -266,6 +299,53 @@ const SUPABASE_KEY =
 "sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
 
 const supabaseClient = window.supabase.createClient(
+  async function signUp() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const status = document.getElementById("authStatus");
+
+  status.textContent = "Creating account...";
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  status.textContent = error
+    ? error.message
+    : "Account created! Check your email if confirmation is required.";
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const status = document.getElementById("authStatus");
+
+  status.textContent = "Logging in...";
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  status.textContent = error ? error.message : "Logged in!";
+}
+
+async function checkLogin() {
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session) {
+    document.getElementById("authScreen").style.display = "none";
+  }
+}
+
+checkLogin();
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    document.getElementById("authScreen").style.display = "none";
+  }
+});
   SUPABASE_URL,
   SUPABASE_KEY
 );
@@ -402,4 +482,16 @@ function newChat() {
 loadAgents();
 </script>
 </body>
+  <div id="authScreen">
+  <h1>DIGITAL DOMINION</h1>
+  <h2>Welcome to the Council</h2>
+
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="signUp()">Create Account</button>
+  <button onclick="signIn()">Log In</button>
+
+  <p id="authStatus"></p>
+</div>
 </html>
