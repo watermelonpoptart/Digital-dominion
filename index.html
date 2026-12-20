@@ -1081,46 +1081,52 @@ async function sendMessage() {
 
   if (!message) return;
 
+  if (!selectedAgent) {
+    status.textContent = "Select a specialist first.";
+    return;
+  }
+
   document.getElementById("welcome")?.remove();
 
   addBubble("You", message, true);
 
   input.value = "";
   button.disabled = true;
-  status.textContent = "The council is thinking...";
+  status.textContent = selectedAgent + " is thinking...";
 
   try {
-    const response = await fetch(API_URL + "/chat", {
+    const response = await fetch(API_URL + "/agent-chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
-        message,
-        history: conversationHistory
+        agent: selectedAgent,
+        message: message
       })
     });
 
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "Council response failed.");
+      throw new Error(data.error || "Agent response failed.");
     }
+
+    addBubble(data.agent, data.response, false);
 
     conversationHistory.push({
       role: "user",
       content: message
     });
 
-    for (const reply of data.replies || []) {
-      addBubble(reply.agent, reply.response, false);
-
-      conversationHistory.push({
-        role: "assistant",
-        content: reply.agent + ": " + reply.response
-      });
-    }
+    conversationHistory.push({
+      role: "assistant",
+      content: data.agent + ": " + data.response
+    });
 
     conversationHistory = conversationHistory.slice(-20);
-    status.textContent = "Council responded.";
+
+    status.textContent = data.agent + " responded.";
 
   } catch (error) {
     status.textContent = "Error: " + error.message;
@@ -1129,7 +1135,6 @@ async function sendMessage() {
     input.focus();
   }
 }
-
 function handleEnter(event) {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
