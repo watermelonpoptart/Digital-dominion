@@ -263,7 +263,63 @@ async function loadAgents() {
 
 loadAgents();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+const SUPABASE_URL = "https://impjrfajrkynsmplecoa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadAgents() {
+  const container = document.getElementById("agentsList");
+
+  if (!container) return;
+
+  container.textContent = "Connecting to council...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("agents")
+      .select("name, role, description")
+      .order("name");
+
+    if (error) throw error;
+
+    container.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      container.textContent = "No agents found.";
+      return;
+    }
+
+    data.forEach(agent => {
+      const card = document.createElement("div");
+      card.className = "agent";
+
+      const name = document.createElement("strong");
+      name.textContent = agent.name;
+
+      const role = document.createElement("small");
+      role.textContent = agent.role;
+
+      card.appendChild(name);
+      card.appendChild(role);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = "Connection error: " + error.message;
+  }
+}
+
+loadAgents();
+</script>
+</body>
+</html>
 </body>
 </html>
 
