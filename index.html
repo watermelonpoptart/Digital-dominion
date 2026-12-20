@@ -317,30 +317,31 @@ const supabaseClient = window.supabase.createClient(
 let conversationHistory = [];
 
 
+
+
 async function signUp() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const status = document.getElementById("authStatus");
 
-  
-if (!email || !password) {
-  status.textContent = "Enter your email and password.";
-  return;
-}
-
-if (
-  password.length < 8 ||
-  !/[A-Z]/.test(password) ||
-  !/[a-z]/.test(password) ||
-  !/[0-9]/.test(password) ||
-  !/[!@#$%^&*(),.?":{}|<>_\-+=]/.test(password)
-) {
-  status.textContent =
-    "Password needs 8+ characters, uppercase, lowercase, a number, and a special character.";
-  return;
-}
-
+  if (!email || !password) {
+    status.textContent = "Enter your email and password.";
+    return;
   }
+
+  if (
+    password.length < 8 ||
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/[0-9]/.test(password) ||
+    !/[!@#$%^&*(),.?":{}|<>_\-+=]/.test(password)
+  ) {
+    status.textContent =
+      "Password needs 8+ characters, uppercase, lowercase, a number, and a special character.";
+    return;
+  }
+
+  status.textContent = "Creating account...";
 
   const { error } = await supabaseClient.auth.signUp({
     email,
