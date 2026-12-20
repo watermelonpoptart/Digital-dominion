@@ -314,6 +314,7 @@ const supabaseClient = window.supabase.createClient(
 
 let conversationHistory = [];
 
+
 async function signUp() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -324,16 +325,17 @@ async function signUp() {
     return;
   }
 
-  status.textContent = "Creating account...";
-
   const { error } = await supabaseClient.auth.signUp({
     email,
-    password
+    password,
+    options: {
+      emailRedirectTo: "https://watermelonpoptart.github.io/Digital-dominion/"
+    }
   });
 
   status.textContent = error
     ? error.message
-    : "Account created! Check your email if confirmation is required.";
+    : "Account created! Check your email to confirm.";
 }
 
 async function signIn() {
