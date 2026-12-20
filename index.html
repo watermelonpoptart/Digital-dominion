@@ -1,107 +1,350 @@
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital Dominion</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090d18;color:#edf2ff;font-family:Arial,sans-serif}
-header{text-align:center;padding:28px 15px;background:#111a2d;border-bottom:1px solid #293653}
-h1{margin:0;color:#9ebaff;font-size:27px}
-.subtitle{color:#aab7d0;font-size:13px;margin-top:8px}
-main{max-width:850px;margin:auto;padding:18px}
-h2{font-size:19px;color:#a9c4ff;margin-top:25px}
-.agents{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.agent{background:#141f35;border:1px solid #293b5d;border-radius:12px;padding:14px}
-.agent strong{display:block;color:#a9c4ff;margin-bottom:5px}
-.agent small{color:#b8c3d9}
-.panel{background:#111a2d;border:1px solid #293653;border-radius:14px;padding:15px;margin-top:12px}
-textarea{width:100%;min-height:95px;background:#080e1c;color:white;border:1px solid #35496d;border-radius:9px;padding:12px;font:inherit;resize:vertical}
-button{background:#527fe0;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;font-size:15px;margin-top:10px;width:100%}
-button:disabled{opacity:.5}
-.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1c;border:1px solid #293653;border-radius:9px;padding:12px;margin-top:12px;line-height:1.5}
-.reply{border-left:3px solid #7199ed;padding:10px 12px;margin:12px 0;background:#17233a;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-.status{color:#aab7d0;font-size:13px;margin-top:10px}
-footer{text-align:center;color:#74839e;padding:25px;font-size:12px}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #090b12;
+  color: #f1f3fa;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  display: flex;
+  height: 100dvh;
+}
+
+.sidebar {
+  width: 250px;
+  background: #10131d;
+  border-right: 1px solid #252a38;
+  padding: 20px;
+  flex-shrink: 0;
+}
+
+.logo {
+  color: #a8baff;
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 30px;
+}
+
+.new-chat {
+  width: 100%;
+  padding: 13px;
+  background: #20283b;
+  color: white;
+  border: 1px solid #384766;
+  border-radius: 10px;
+  margin-bottom: 25px;
+}
+
+.sidebar h3 {
+  color: #8994ad;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.agent {
+  padding: 11px;
+  margin: 7px 0;
+  background: #171c29;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.agent small {
+  display: block;
+  color: #929db3;
+  margin-top: 5px;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  padding: 18px;
+  border-bottom: 1px solid #252a38;
+  font-weight: bold;
+}
+
+.topbar span {
+  color: #9aafff;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px;
+}
+
+.welcome {
+  text-align: center;
+  margin: 15vh auto 30px;
+  max-width: 450px;
+  color: #aeb8ce;
+}
+
+.welcome h1 {
+  color: #b3c2ff;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 13px 16px;
+  border-radius: 15px;
+  margin: 14px 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  background: #344d88;
+  margin-left: auto;
+}
+
+.agent-reply {
+  background: #191f2e;
+  border: 1px solid #30394c;
+}
+
+.agent-name {
+  color: #a9bcff;
+  font-weight: bold;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.composer {
+  padding: 15px;
+  border-top: 1px solid #252a38;
+  display: flex;
+  gap: 10px;
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  height: 52px;
+  max-height: 120px;
+  background: #171c29;
+  border: 1px solid #343e53;
+  border-radius: 12px;
+  padding: 15px;
+  color: white;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.send {
+  width: 65px;
+  border: 0;
+  border-radius: 12px;
+  background: #5879dc;
+  color: white;
+  font-size: 20px;
+}
+
+.send:disabled {
+  opacity: .5;
+}
+
+.status {
+  color: #8995ad;
+  font-size: 12px;
+  padding: 0 17px 10px;
+}
+
+@media(max-width:650px) {
+  .sidebar {
+    width: 105px;
+    padding: 10px;
+  }
+
+  .logo {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .new-chat {
+    font-size: 11px;
+    padding: 9px 3px;
+  }
+
+  .agent {
+    font-size: 11px;
+    padding: 8px 5px;
+  }
+
+  .agent small {
+    font-size: 9px;
+  }
+
+  .messages {
+    padding: 13px;
+  }
+
+  .bubble {
+    max-width: 94%;
+  }
+}
 </style>
 </head>
+
 <body>
-<header>
-<h1>THE DIGITAL DOMINION</h1>
-<div class="subtitle">Five members. Four AI minds. One council.</div>
-</header>
+<div class="app">
 
-<main>
-<h2>The Council</h2>
-<div class="agents" id="agentsList">
-  <div class="agent">Loading council members...</div>
+  <aside class="sidebar">
+    <div class="logo">DIGITAL<br>DOMINION</div>
+
+    <button class="new-chat" onclick="newChat()">
+      + New Chat
+    </button>
+
+    <h3>Your Council</h3>
+    <div id="agentsList">
+      <div class="agent">Loading council...</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      Council Chamber <span>●</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <h1>Welcome to Digital Dominion</h1>
+        <p>Your council is ready. What shall we work on today?</p>
+      </div>
+    </div>
+
+    <div class="status" id="status">Council ready.</div>
+
+    <div class="composer">
+      <textarea
+        id="message"
+        placeholder="Message your council..."
+        onkeydown="handleEnter(event)"
+      ></textarea>
+
+      <button class="send" id="sendButton"
+        onclick="sendMessage()">↑</button>
+    </div>
+  </main>
+
 </div>
 
-<h2>Talk to the Council</h2>
-<div class="panel">
-<p>Send a message to all four agents. Their replies will appear separately.</p>
-<textarea id="message" placeholder="Speak to your council..."></textarea>
-<button id="sendButton" onclick="sendMessage()">Send to Council</button>
-<div class="status" id="chatStatus">Ready.</div>
-<div id="chatOutput"></div>
-</div>
-
-<h2>Run a Council Debate</h2>
-<div class="panel">
-<p>Give the council a mission. Each agent will propose and critique ideas before ATLAS produces a final report.</p>
-<textarea id="mission" placeholder="Enter a mission for the council..."></textarea>
-<button id="debateButton" onclick="runDebate()">Initialize Council Debate</button>
-<div class="status" id="debateStatus">Ready.</div>
-<div id="debateOutput"></div>
-</div>
-</main>
-
-<footer>Digital Dominion · Experimental AI Council</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const API_URL = "https://digital-dominion-api.ilovemyspongebob5.workers.dev";
+const API_URL =
+"https://digital-dominion-api.ilovemyspongebob5.workers.dev";
+
+const SUPABASE_URL =
+"https://impjrfajrkynsmplecoa.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let conversationHistory = [];
 
-function addReply(agent, response) {
-  const box = document.createElement("div");
-  box.className = "reply";
+async function loadAgents() {
+  const container = document.getElementById("agentsList");
 
-  const heading = document.createElement("strong");
-  heading.textContent = agent;
-  heading.style.color = "#a9c4ff";
+  try {
+    const { data, error } = await supabaseClient
+      .from("agents")
+      .select("name, role, description")
+      .order("name");
+
+    if (error) throw error;
+
+    container.innerHTML = "";
+
+    data.forEach(agent => {
+      const card = document.createElement("div");
+      card.className = "agent";
+      card.innerHTML = "";
+
+      const name = document.createElement("strong");
+      name.textContent = agent.name;
+
+      const role = document.createElement("small");
+      role.textContent = agent.role || "";
+
+      card.appendChild(name);
+      card.appendChild(role);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = "Could not load agents: " + error.message;
+  }
+}
+
+function addBubble(agent, message, isUser) {
+  const box = document.createElement("div");
+  box.className = "bubble " +
+    (isUser ? "user" : "agent-reply");
+
+  if (!isUser) {
+    const name = document.createElement("div");
+    name.className = "agent-name";
+    name.textContent = agent;
+    box.appendChild(name);
+  }
 
   const content = document.createElement("div");
-  content.textContent = response;
-
-  box.appendChild(heading);
+  content.textContent = message;
   box.appendChild(content);
-  document.getElementById("chatOutput").appendChild(box);
+
+  document.getElementById("messages").appendChild(box);
+  box.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 async function sendMessage() {
   const input = document.getElementById("message");
   const button = document.getElementById("sendButton");
-  const status = document.getElementById("chatStatus");
-  const output = document.getElementById("chatOutput");
+  const status = document.getElementById("status");
+
   const message = input.value.trim();
+  if (!message) return;
 
-  if (!message) {
-    status.textContent = "Write a message first.";
-    return;
-  }
+  document.getElementById("welcome")?.remove();
 
+  addBubble("You", message, true);
+  input.value = "";
   button.disabled = true;
   status.textContent = "The council is thinking...";
-  output.innerHTML = "";
 
   try {
     const response = await fetch(API_URL + "/chat", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: message,
         history: conversationHistory
@@ -111,7 +354,7 @@ async function sendMessage() {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "The council could not respond.");
+      throw new Error(data.error || "Council response failed.");
     }
 
     conversationHistory.push({
@@ -120,7 +363,8 @@ async function sendMessage() {
     });
 
     for (const reply of data.replies || []) {
-      addReply(reply.agent, reply.response);
+      addBubble(reply.agent, reply.response, false);
+
       conversationHistory.push({
         role: "assistant",
         content: reply.agent + ": " + reply.response
@@ -128,201 +372,34 @@ async function sendMessage() {
     }
 
     conversationHistory = conversationHistory.slice(-20);
-    input.value = "";
-    status.textContent = "The council has responded.";
+    status.textContent = "Council responded.";
 
   } catch (error) {
     status.textContent = "Error: " + error.message;
   } finally {
     button.disabled = false;
+    input.focus();
   }
 }
 
-async function runDebate() {
-  const mission = document.getElementById("mission").value.trim();
-  const button = document.getElementById("debateButton");
-  const status = document.getElementById("debateStatus");
-  const output = document.getElementById("debateOutput");
-
-  if (!mission) {
-    status.textContent = "Enter a mission first.";
-    return;
-  }
-
-  button.disabled = true;
-  status.textContent = "The council is debating...";
-  output.innerHTML = "";
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({mission: mission})
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Debate request failed.");
-    }
-
-    const report = document.createElement("div");
-    report.className = "output";
-    report.textContent = JSON.stringify(data, null, 2);
-    output.appendChild(report);
-    status.textContent = "Council debate completed.";
-
-  } catch (error) {
-    status.textContent = "Error: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-}
-</script>
-</body>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://impjrfajrkynsmplecoa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-async function loadAgents() {
-  const container = document.getElementById("agentsList");
-
-  try {
-    const { data, error } = await supabaseClient
-      .from("agents")
-      .select("name, role, description")
-      .order("name");
-
-    if (error) throw error;
-console.log("Agents returned:", data);
-console.log("Supabase error:", error);
-    container.innerHTML = "";
-
-    data.forEach(agent => {
-      const card = document.createElement("div");
-      card.className = "agent";
-
-      const name = document.createElement("strong");
-      name.textContent = agent.name;
-
-      const role = document.createElement("small");
-      role.textContent = agent.role;
-
-      card.appendChild(name);
-      card.appendChild(role);
-      container.appendChild(card);
-    });
-
-    
-    }
-
-  } catch (error) {
-    container.textContent = "Could not load agents: " + error.message;
+function handleEnter(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
   }
 }
 
-async function loadAgents() {
-  const container = document.getElementById("agentsList");
-
-  if (!container) {
-    alert("Could not find agentsList on the page.");
-    return;
-  }
-
-  container.textContent = "Checking Supabase...";
-
-  try {
-    const { data, error } = await supabaseClient
-      .from("agents")
-      .select("name, role, description")
-      .order("name");
-
-    if (error) {
-      container.textContent =
-        "Supabase error: " + error.message +
-        " | Code: " + error.code;
-      return;
-    }
-
-    container.textContent =
-      "Supabase returned " + data.length +
-      " agents: " + JSON.stringify(data);
-
-  } catch (e) {
-    container.textContent = "JavaScript error: " + e.message;
-  }
-}
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://impjrfajrkynsmplecoa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-async function loadAgents() {
-  const container = document.getElementById("agentsList");
-
-  if (!container) {
-    console.error("agentsList element missing");
-    return;
-  }
-
-  container.textContent = "Connecting to council...";
-
-  try {
-    const { data, error } = await supabaseClient
-      .from("agents")
-      .select("name, role, description")
-      .order("name");
-
-    if (error) throw error;
-
-    container.innerHTML = "";
-
-    if (!data || data.length === 0) {
-      container.textContent = "No agents found.";
-      return;
-    }
-
-    data.forEach(agent => {
-      const card = document.createElement("div");
-      card.className = "agent";
-
-      const name = document.createElement("strong");
-      name.textContent = agent.name;
-
-      const role = document.createElement("small");
-      role.textContent = agent.role;
-
-      card.appendChild(name);
-      card.appendChild(role);
-      container.appendChild(card);
-    });
-
-  } catch (error) {
-    container.textContent = "Connection error: " + error.message;
-  }
+function newChat() {
+  conversationHistory = [];
+  document.getElementById("messages").innerHTML =
+    '<div class="welcome" id="welcome">' +
+    '<h1>Welcome to Digital Dominion</h1>' +
+    '<p>Your council is ready. What shall we work on today?</p>' +
+    '</div>';
+  document.getElementById("status").textContent = "New conversation.";
 }
 
 loadAgents();
 </script>
-
 </body>
 </html>
-</body>
-</html>
-
-
