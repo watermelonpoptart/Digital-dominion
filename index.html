@@ -496,18 +496,8 @@ function handleEnter(event) {
   }
 }
 
+
 function newChat() {
-async function logout() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert("Logout failed: " + error.message);
-    return;
-  }
-
-  document.getElementById("authScreen").style.display = "flex";
-  document.getElementById("authStatus").textContent = "You have logged out.";
-}  
   conversationHistory = [];
 
   document.getElementById("messages").innerHTML =
@@ -518,6 +508,23 @@ async function logout() {
 
   document.getElementById("status").textContent = "New conversation.";
 }
+
+async function logout() {
+  const { error } = await supabaseClient.auth.signOut({
+    scope: "local"
+  });
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  conversationHistory = [];
+  document.getElementById("authScreen").style.display = "flex";
+  document.getElementById("authStatus").textContent = "You have logged out.";
+}
+
+loadAgents();
 
 loadAgents();
 </script>
