@@ -4,236 +4,552 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Digital Dominion</title>
+<title>DOMERIDIAN</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+:root {
+  --bg: #000;
+  --sidebar: #090909;
+  --panel: #111;
+  --panel2: #191919;
+  --border: #282828;
+  --text: #f5f5f5;
+  --muted: #999;
+  --hover: #202020;
+  --green: #22c55e;
+  --red: #ef4444;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #090b12;
-  color: #f1f3fa;
-  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  height: 100dvh;
+  overflow: hidden;
 }
+
+button, input, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; }
 
 .app {
   display: flex;
   height: 100dvh;
+  width: 100%;
 }
 
+/* SIDEBAR */
+
 .sidebar {
-  width: 250px;
-  background: #10131d;
-  border-right: 1px solid #252a38;
-  padding: 20px;
-  flex-shrink: 0;
+  width: 265px;
+  min-width: 265px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 13px;
+  transition: .2s;
+  overflow: hidden;
+}
+
+.sidebar.collapsed {
+  width: 72px;
+  min-width: 72px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 7px 22px;
+  gap: 8px;
 }
 
 .logo {
-  color: #a8baff;
   font-size: 19px;
-  font-weight: bold;
-  margin-bottom: 30px;
+  font-weight: 750;
+  letter-spacing: 2px;
+  white-space: nowrap;
 }
 
-.new-chat {
+.collapse {
+  border: 0;
+  background: transparent;
+  color: #aaa;
+  font-size: 20px;
+  padding: 5px;
+  border-radius: 7px;
+}
+
+.collapse:hover, .nav-button:hover {
+  background: var(--hover);
+}
+
+.new-chat, .primary-button {
   width: 100%;
-  padding: 13px;
-  background: #20283b;
-  color: white;
-  border: 1px solid #384766;
+  padding: 12px;
+  background: #f5f5f5;
+  color: #080808;
+  border: 0;
   border-radius: 10px;
-  margin-bottom: 25px;
+  font-weight: 700;
+  margin-bottom: 22px;
 }
 
-.sidebar h3 {
-  color: #8994ad;
-  font-size: 12px;
+.new-chat:hover, .primary-button:hover {
+  background: #dcdcdc;
+}
+
+.sidebar-heading {
+  color: #888;
+  font-size: 11px;
+  letter-spacing: 1px;
   text-transform: uppercase;
+  padding: 12px 9px 7px;
+}
+
+.agent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .agent {
-  padding: 11px;
-  margin: 7px 0;
-  background: #171c29;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.agent small {
-  display: block;
-  color: #929db3;
-  margin-top: 5px;
-}
-
-.main {
-  flex: 1;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 9px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  color: #ddd;
+}
+
+.agent:hover, .agent.active {
+  background: var(--hover);
+}
+
+.agent-icon {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #202020;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.agent-info {
   min-width: 0;
 }
 
-.topbar {
-  padding: 18px;
-  border-bottom: 1px solid #252a38;
-  font-weight: bold;
+.agent-info strong {
+  display: block;
+  font-size: 13px;
 }
 
-.topbar span { color: #9aafff; }
+.agent-info small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.recent-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.recent-chat {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 0;
+  color: #aaa;
+  text-align: left;
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+
+.recent-chat:hover {
+  background: var(--hover);
+  color: white;
+}
+
+.sidebar-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.nav-button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 11px;
+  color: #aaa;
+  border-radius: 8px;
+}
+
+/* COLLAPSED SIDEBAR */
+
+.sidebar.collapsed .logo,
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .sidebar-heading,
+.sidebar.collapsed .agent-info,
+.sidebar.collapsed .new-chat span,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .recent-list {
+  display: none;
+}
+
+.sidebar.collapsed .agent {
+  justify-content: center;
+}
+
+.sidebar.collapsed .new-chat {
+  font-size: 20px;
+  padding: 11px 3px;
+}
+
+/* MAIN */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+
+.topbar {
+  height: 59px;
+  padding: 0 23px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.topbar-right {
+  color: var(--muted);
+  font-size: 12px;
+}
 
 .messages {
   flex: 1;
   overflow-y: auto;
-  padding: 22px;
+  padding: 25px max(18px, calc((100% - 790px) / 2));
+  scroll-behavior: smooth;
 }
 
 .welcome {
   text-align: center;
-  margin: 15vh auto 30px;
-  max-width: 450px;
-  color: #aeb8ce;
+  margin: 12vh auto 35px;
+  max-width: 550px;
 }
 
-.welcome h1 { color: #b3c2ff; }
+.welcome-symbol {
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.welcome h1 {
+  font-size: clamp(25px, 4vw, 36px);
+  letter-spacing: -.8px;
+  margin: 0 0 12px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+}
 
 .bubble {
-  max-width: 80%;
+  max-width: 85%;
   padding: 13px 16px;
-  border-radius: 15px;
-  margin: 14px 0;
-  line-height: 1.5;
+  border-radius: 17px;
+  margin: 17px 0;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.user {
+  background: #252525;
+  margin-left: auto;
+  border-bottom-right-radius: 5px;
+}
+
+.agent-reply {
+  background: transparent;
+  border: 0;
+  padding-left: 3px;
+  padding-right: 3px;
+  max-width: 100%;
+}
+
+.agent-name {
+  color: #fff;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-name span {
+  width: 25px;
+  height: 25px;
+  background: #202020;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.message-content {
+  color: #e4e4e4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.user {
-  background: #344d88;
-  margin-left: auto;
+.status {
+  color: #777;
+  font-size: 11px;
+  text-align: center;
+  padding: 5px;
 }
 
-.agent-reply {
-  background: #191f2e;
-  border: 1px solid #30394c;
-}
+/* COMPOSER */
 
-.agent-name {
-  color: #a9bcff;
-  font-weight: bold;
-  font-size: 13px;
-  margin-bottom: 7px;
+.composer-wrap {
+  padding: 12px 18px 20px;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
 }
 
 .composer {
-  padding: 15px;
-  border-top: 1px solid #252a38;
   display: flex;
   gap: 10px;
+  align-items: flex-end;
+  background: #151515;
+  border: 1px solid #303030;
+  border-radius: 17px;
+  padding: 10px;
+}
+
+.composer:focus-within {
+  border-color: #666;
 }
 
 textarea {
   flex: 1;
   min-width: 0;
   resize: none;
-  height: 52px;
-  max-height: 120px;
-  background: #171c29;
-  border: 1px solid #343e53;
-  border-radius: 12px;
-  padding: 15px;
+  height: 43px;
+  max-height: 130px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  padding: 11px 8px;
   color: white;
   font: inherit;
 }
 
-button { cursor: pointer; }
+textarea::placeholder { color: #777; }
 
 .send {
-  width: 65px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 12px;
-  background: #5879dc;
-  color: white;
-  font-size: 20px;
+  background: white;
+  color: black;
+  font-size: 21px;
+  font-weight: bold;
 }
 
-.send:disabled { opacity: .5; }
-
-.status {
-  color: #8995ad;
-  font-size: 12px;
-  padding: 0 17px 10px;
+.send:disabled {
+  opacity: .4;
 }
 
-/* LOGIN SCREEN */
+.composer-note {
+  color: #666;
+  text-align: center;
+  font-size: 10px;
+  padding-top: 9px;
+}
+
+/* AUTH SCREENS */
 
 #authScreen {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #090d16;
+  background: #000;
   color: white;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 14px;
-  padding: 25px;
+  padding: 20px;
 }
 
-#authScreen h1 { color: #a8baff; }
-
-#authScreen input {
+.auth-card {
   width: 100%;
-  max-width: 320px;
-  padding: 14px;
-  border-radius: 8px;
+  max-width: 365px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.auth-logo {
+  text-align: center;
+  font-size: 25px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.auth-subtitle {
+  color: #999;
+  text-align: center;
+  font-size: 13px;
+  margin: 0 0 15px;
+}
+
+.auth-card h2 {
+  text-align: center;
+  font-size: 22px;
+  margin: 0;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
   border: 1px solid #333;
-  background: #151c2b;
+  background: #111;
   color: white;
+  outline: none;
 }
 
-#authScreen button {
+.auth-card input:focus {
+  border-color: #888;
+}
+
+.auth-card button {
   width: 100%;
-  max-width: 320px;
   padding: 14px;
-  border: none;
-  border-radius: 8px;
-  background: #5865f2;
-  color: white;
+  border-radius: 10px;
+  border: 0;
+  background: white;
+  color: black;
   font-weight: bold;
 }
 
-#authStatus {
-  max-width: 320px;
-  overflow-wrap: anywhere;
-  text-align: center;
+.auth-card .text-button {
+  background: transparent;
+  color: #aaa;
+  padding: 7px;
+  font-weight: normal;
 }
+
+.auth-status {
+  color: #bbb;
+  text-align: center;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  min-height: 18px;
+}
+
+.password-requirements {
+  font-size: 12px;
+  color: #ef4444;
+  padding: 0 3px;
+}
+
+.password-requirements p {
+  margin: 7px 0;
+}
+
+.password-requirements .valid {
+  color: #22c55e;
+}
+
+/* MOBILE */
 
 @media(max-width:650px) {
   .sidebar {
-    width: 105px;
-    padding: 10px;
+    width: 76px;
+    min-width: 76px;
+    padding: 13px 7px;
   }
 
-  .logo {
-    font-size: 13px;
-    line-height: 1.5;
+  .sidebar .logo,
+  .sidebar .brand-text,
+  .sidebar .sidebar-heading,
+  .sidebar .agent-info,
+  .sidebar .new-chat span,
+  .sidebar .nav-label,
+  .sidebar .recent-list {
+    display: none;
   }
 
-  .new-chat {
-    font-size: 11px;
-    padding: 9px 3px;
+  .sidebar .brand {
+    justify-content: center;
+    padding: 5px 0 20px;
   }
 
-  .agent {
-    font-size: 11px;
-    padding: 8px 5px;
+  .sidebar .collapse {
+    display: none;
   }
 
-  .agent small { font-size: 9px; }
+  .sidebar .agent {
+    justify-content: center;
+    padding: 10px 2px;
+  }
 
-  .messages { padding: 13px; }
+  .sidebar .new-chat {
+    padding: 12px 2px;
+    font-size: 20px;
+  }
 
-  .bubble { max-width: 94%; }
+  .messages {
+    padding: 16px 13px;
+  }
+
+  .bubble {
+    max-width: 94%;
+  }
+
+  .topbar {
+    padding: 0 14px;
+  }
+
+  .composer-wrap {
+    padding: 8px 10px 12px;
+  }
+
+  .welcome {
+    margin-top: 14vh;
+  }
 }
 </style>
 </head>
@@ -241,65 +557,144 @@ button { cursor: pointer; }
 <body>
 
 <div class="app">
-  <aside class="sidebar">
-    <div class="logo">DIGITAL<br>DOMINION</div>
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="logo">D<span class="brand-text">OMERIDIAN</span></div>
+      <button class="collapse" onclick="toggleSidebar()">☰</button>
+    </div>
 
     <button class="new-chat" onclick="newChat()">
-      + New Chat
+      ＋ <span>New Chat</span>
     </button>
-<button class="new-chat" onclick="logout()">
-  Log Out
-</button>
-    <h3>Your Council</h3>
-    <div id="agentsList">
-      <div class="agent">Loading council...</div>
+
+    <div class="sidebar-heading">Your agents</div>
+
+    <div class="agent-list" id="agentsList">
+      <div class="agent">Loading agents...</div>
+    </div>
+
+    <div class="sidebar-heading">Recent chats</div>
+    <div class="recent-list" id="recentList"></div>
+
+    <div class="sidebar-bottom">
+      <button class="nav-button" onclick="showSettings()">
+        ⚙ <span class="nav-label">Settings</span>
+      </button>
+      <button class="nav-button" onclick="logout()">
+        ↪ <span class="nav-label">Log Out</span>
+      </button>
     </div>
   </aside>
 
   <main class="main">
-    <div class="topbar">
-      Council Chamber <span>●</span>
-    </div>
+
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">DOMERIDIAN</div>
+      <div class="topbar-right">● Council ready</div>
+    </header>
 
     <div class="messages" id="messages">
       <div class="welcome" id="welcome">
-        <h1>Welcome to Digital Dominion</h1>
-        <p>Your council is ready. What shall we work on today?</p>
+        <div class="welcome-symbol">✳</div>
+        <h1>Welcome to DOMERIDIAN</h1>
+        <p>Independent intelligence. Unified purpose.</p>
       </div>
     </div>
 
-    <div class="status" id="status">Council ready.</div>
+    <div class="status" id="status">Your council is ready.</div>
 
-    <div class="composer">
-      <textarea
-        id="message"
-        placeholder="Message your council..."
-        onkeydown="handleEnter(event)"
-      ></textarea>
-
-      <button class="send" id="sendButton"
-        onclick="sendMessage()">↑</button>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea
+          id="message"
+          placeholder="Ask anything..."
+          onkeydown="handleEnter(event)"
+        ></textarea>
+        <button class="send" id="sendButton" onclick="sendMessage()">↑</button>
+      </div>
+      <div class="composer-note">
+        DOMERIDIAN can make mistakes. Check important information.
+      </div>
     </div>
+
   </main>
 </div>
 
-<!-- LOGIN SCREEN -->
+<!-- AUTHENTICATION -->
+
 <div id="authScreen">
-  <h1>DIGITAL DOMINION</h1>
-  <h2>Welcome to the Council</h2>
 
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password">
+  <div class="auth-card" id="loginPanel">
+    <div class="auth-logo">DOMERIDIAN</div>
+    <p class="auth-subtitle">Independent intelligence. Unified purpose.</p>
 
-  <button onclick="signUp()">Create Account</button>
-  <button onclick="signIn()">Log In</button>
+    <input id="email" type="email" placeholder="Email address" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 
-  <p id="authStatus"></p>
+    <button onclick="signIn()">Log In</button>
+    <button onclick="signUp()">Create Account</button>
+    <button class="text-button" onclick="showForgotPassword()">Forgot password?</button>
+
+    <div class="auth-status" id="authStatus"></div>
+  </div>
+
+  <div class="auth-card" id="signupPanel" style="display:none">
+    <div class="auth-logo">DOMERIDIAN</div>
+    <h2>Create your account</h2>
+    <p class="auth-subtitle">Join your intelligence network.</p>
+
+    <input id="signupEmail" type="email" placeholder="Email address" autocomplete="email">
+    <input id="signupPassword" type="password" placeholder="Create password" oninput="checkSignupPassword()" autocomplete="new-password">
+
+    <div class="password-requirements">
+      <p id="reqLength">🔴 At least 8 characters</p>
+      <p id="reqUpper">🔴 One uppercase letter</p>
+      <p id="reqLower">🔴 One lowercase letter</p>
+      <p id="reqNumber">🔴 One number</p>
+      <p id="reqSpecial">🔴 One special character</p>
+    </div>
+
+    <button onclick="signUp()">Create Account</button>
+    <button class="text-button" onclick="showLogin()">Back to login</button>
+    <div class="auth-status" id="signupStatus"></div>
+  </div>
+
+  <div class="auth-card" id="forgotPanel" style="display:none">
+    <div class="auth-logo">DOMERIDIAN</div>
+    <h2>Forgot password?</h2>
+    <p class="auth-subtitle">Enter your email to receive a reset link.</p>
+
+    <input id="resetEmail" type="email" placeholder="Email address" autocomplete="email">
+    <button onclick="sendResetEmail()">Send reset link</button>
+    <button class="text-button" onclick="showLogin()">Back to login</button>
+    <div class="auth-status" id="forgotStatus"></div>
+  </div>
+
+  <div class="auth-card" id="newPasswordPanel" style="display:none">
+    <div class="auth-logo">DOMERIDIAN</div>
+    <h2>Create a new password</h2>
+    <p class="auth-subtitle">Choose a new password for your account.</p>
+
+    <input id="newPassword" type="password" placeholder="New password" oninput="checkNewPassword()" autocomplete="new-password">
+
+    <div class="password-requirements">
+      <p id="newReqLength">🔴 At least 8 characters</p>
+      <p id="newReqUpper">🔴 One uppercase letter</p>
+      <p id="newReqLower">🔴 One lowercase letter</p>
+      <p id="newReqNumber">🔴 One number</p>
+      <p id="newReqSpecial">🔴 One special character</p>
+    </div>
+
+    <button onclick="saveNewPassword()">Save new password</button>
+    <div class="auth-status" id="newPasswordStatus"></div>
+  </div>
+
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
+/* CONNECTIONS */
+
 const API_URL =
 "https://digital-dominion-api.ilovemyspongebob5.workers.dev";
 
@@ -307,54 +702,142 @@ const SUPABASE_URL =
 "https://impjrfajrkynsmplecoa.supabase.co";
 
 const SUPABASE_KEY =
-"sb_publishable_RF8FF8xxUiKkpP_0UWg10w_fYFjyhdc";
+"PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
+/* APP STATE */
+
 let conversationHistory = [];
+let selectedAgent = null;
+let recentChats = [];
+let recoveryMode = false;
 
+const agentIcons = {
+  ORACLE: "✦",
+  FORGE: "✧",
+  SENTINEL: "✳",
+  NEXUS: "❋",
+  ATLAS: "✴"
+};
 
+/* AUTH SCREEN HELPERS */
 
+function showAuthPanel(panel) {
+  ["loginPanel", "signupPanel", "forgotPanel", "newPasswordPanel"]
+    .forEach(id => {
+      document.getElementById(id).style.display =
+        id === panel ? "flex" : "none";
+    });
+}
+
+function showLogin() {
+  showAuthPanel("loginPanel");
+}
+
+function showSignup() {
+  showAuthPanel("signupPanel");
+}
+
+function showForgotPassword() {
+  document.getElementById("resetEmail").value =
+    document.getElementById("email").value.trim();
+
+  document.getElementById("forgotStatus").textContent = "";
+  showAuthPanel("forgotPanel");
+}
+
+/* PASSWORD CHECKLIST */
+
+function passwordChecks(password) {
+  return {
+    reqLength: password.length >= 8,
+    reqUpper: /[A-Z]/.test(password),
+    reqLower: /[a-z]/.test(password),
+    reqNumber: /[0-9]/.test(password),
+    reqSpecial: /[!@#$%^&*(),.?":{}|<>_\-+=]/.test(password)
+  };
+}
+
+function updatePasswordChecklist(password, prefix = "") {
+  const checks = passwordChecks(password);
+
+  const labels = {
+    reqLength: "At least 8 characters",
+    reqUpper: "One uppercase letter",
+    reqLower: "One lowercase letter",
+    reqNumber: "One number",
+    reqSpecial: "One special character"
+  };
+
+  for (const key in checks) {
+    const element = document.getElementById(prefix + key);
+    if (!element) continue;
+
+    element.textContent =
+      (checks[key] ? "🟢 " : "🔴 ") + labels[key];
+
+    element.classList.toggle("valid", checks[key]);
+  }
+
+  return Object.values(checks).every(Boolean);
+}
+
+function checkSignupPassword() {
+  return updatePasswordChecklist(
+    document.getElementById("signupPassword").value
+  );
+}
+
+function checkNewPassword() {
+  return updatePasswordChecklist(
+    document.getElementById("newPassword").value,
+    "new"
+  );
+}
+
+/* SIGNUP */
 
 async function signUp() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const status = document.getElementById("authStatus");
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const status = document.getElementById("signupStatus");
 
   if (!email || !password) {
     status.textContent = "Enter your email and password.";
     return;
   }
 
-  if (
-    password.length < 8 ||
-    !/[A-Z]/.test(password) ||
-    !/[a-z]/.test(password) ||
-    !/[0-9]/.test(password) ||
-    !/[!@#$%^&*(),.?":{}|<>_\-+=]/.test(password)
-  ) {
-    status.textContent =
-      "Password needs 8+ characters, uppercase, lowercase, a number, and a special character.";
+  if (!checkSignupPassword()) {
+    status.textContent = "Please meet all password requirements.";
     return;
   }
 
   status.textContent = "Creating account...";
 
-  const { error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: "https://watermelonpoptart.github.io/Digital-dominion/"
-    }
-  });
+  try {
+    const { error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo:
+          "https://watermelonpoptart.github.io/Digital-dominion/"
+      }
+    });
 
-  status.textContent = error
-    ? error.message
-    : "Account created! Check your email to confirm.";
+    status.textContent = error
+      ? error.message
+      : "Account created! Check your email to confirm.";
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
 }
+
+/* LOGIN */
 
 async function signIn() {
   const email = document.getElementById("email").value.trim();
@@ -368,33 +851,117 @@ async function signIn() {
 
   status.textContent = "Logging in...";
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  status.textContent = error ? error.message : "Logged in!";
-
-  if (!error) {
-    document.getElementById("authScreen").style.display = "none";
+    if (error) {
+      status.textContent = error.message;
+    } else {
+      status.textContent = "Logged in!";
+      document.getElementById("authScreen").style.display = "none";
+    }
+  } catch (error) {
+    status.textContent = error.message;
   }
 }
+
+/* PASSWORD RECOVERY */
+
+async function sendResetEmail() {
+  const email = document.getElementById("resetEmail").value.trim();
+  const status = document.getElementById("forgotStatus");
+
+  if (!email) {
+    status.textContent = "Enter your email address.";
+    return;
+  }
+
+  status.textContent = "Sending reset link...";
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo:
+          "https://watermelonpoptart.github.io/Digital-dominion/"
+      }
+    );
+
+    status.textContent = error
+      ? error.message
+      : "If an account exists for that email, a reset link has been sent.";
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+async function saveNewPassword() {
+  const password = document.getElementById("newPassword").value;
+  const status = document.getElementById("newPasswordStatus");
+
+  if (!checkNewPassword()) {
+    status.textContent = "Please meet all password requirements.";
+    return;
+  }
+
+  status.textContent = "Updating password...";
+
+  try {
+    const { error } = await supabaseClient.auth.updateUser({
+      password
+    });
+
+    if (error) {
+      status.textContent = error.message;
+      return;
+    }
+
+    status.textContent = "Password updated! Returning to login...";
+
+    recoveryMode = false;
+
+    await supabaseClient.auth.signOut({ scope: "local" });
+
+    document.getElementById("authScreen").style.display = "flex";
+    showLogin();
+    document.getElementById("authStatus").textContent =
+      "Your password was updated. Log in with your new password.";
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+/* AUTH SESSION */
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    recoveryMode = true;
+    document.getElementById("authScreen").style.display = "flex";
+    showAuthPanel("newPasswordPanel");
+    return;
+  }
+
+  if (session && !recoveryMode) {
+    document.getElementById("authScreen").style.display = "none";
+  }
+});
 
 async function checkLogin() {
   const { data, error } = await supabaseClient.auth.getSession();
 
-  if (!error && data.session) {
+  if (!error && data.session && !recoveryMode) {
     document.getElementById("authScreen").style.display = "none";
   }
 }
 
 checkLogin();
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    document.getElementById("authScreen").style.display = "none";
-  }
-});
+/* LOAD AGENTS */
 
 async function loadAgents() {
   const container = document.getElementById("agentsList");
@@ -410,17 +977,31 @@ async function loadAgents() {
     container.innerHTML = "";
 
     data.forEach(agent => {
-      const card = document.createElement("div");
-      card.className = "agent";
+      const name = agent.name.toUpperCase();
 
-      const name = document.createElement("strong");
-      name.textContent = agent.name;
+      const card = document.createElement("button");
+      card.className = "agent";
+      card.onclick = () => selectAgent(name);
+
+      const icon = document.createElement("span");
+      icon.className = "agent-icon";
+      icon.textContent = agentIcons[name] || "✦";
+
+      const info = document.createElement("span");
+      info.className = "agent-info";
+
+      const title = document.createElement("strong");
+      title.textContent = name;
 
       const role = document.createElement("small");
-      role.textContent = agent.role || "";
+      role.textContent = agent.role || "Council agent";
 
-      card.appendChild(name);
-      card.appendChild(role);
+      info.appendChild(title);
+      info.appendChild(role);
+
+      card.appendChild(icon);
+      card.appendChild(info);
+
       container.appendChild(card);
     });
 
@@ -429,20 +1010,63 @@ async function loadAgents() {
   }
 }
 
+/* AGENT SELECTION */
+
+function selectAgent(name) {
+  selectedAgent = name;
+  conversationHistory = [];
+
+  document.getElementById("topbarTitle").textContent = name;
+
+  document.getElementById("messages").innerHTML =
+    '<div class="welcome" id="welcome">' +
+    '<div class="welcome-symbol">' +
+    (agentIcons[name] || "✦") +
+    '</div>' +
+    '<h1>Chat with ' + name + '</h1>' +
+    '<p>Your council is ready. What would you like to discuss?</p>' +
+    '</div>';
+
+  document.getElementById("message").placeholder =
+    "Message " + name + "...";
+
+  document.getElementById("status").textContent =
+    name + " selected.";
+
+  document.querySelectorAll(".agent").forEach(card => {
+    card.classList.remove("active");
+    if (card.querySelector("strong")?.textContent === name) {
+      card.classList.add("active");
+    }
+  });
+}
+
+/* CHAT */
+
 function addBubble(agent, message, isUser) {
   const box = document.createElement("div");
-  box.className = "bubble " +
-    (isUser ? "user" : "agent-reply");
+  box.className = "bubble " + (isUser ? "user" : "agent-reply");
 
   if (!isUser) {
     const name = document.createElement("div");
     name.className = "agent-name";
-    name.textContent = agent;
+
+    const icon = document.createElement("span");
+    icon.textContent = agentIcons[agent.toUpperCase()] || "✦";
+
+    const label = document.createElement("span");
+    label.textContent = agent;
+
+    name.appendChild(icon);
+    name.appendChild(label);
+
     box.appendChild(name);
   }
 
   const content = document.createElement("div");
+  content.className = "message-content";
   content.textContent = message;
+
   box.appendChild(content);
 
   document.getElementById("messages").appendChild(box);
@@ -455,11 +1079,13 @@ async function sendMessage() {
   const status = document.getElementById("status");
 
   const message = input.value.trim();
+
   if (!message) return;
 
   document.getElementById("welcome")?.remove();
 
   addBubble("You", message, true);
+
   input.value = "";
   button.disabled = true;
   status.textContent = "The council is thinking...";
@@ -469,7 +1095,7 @@ async function sendMessage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: message,
+        message,
         history: conversationHistory
       })
     });
@@ -512,18 +1138,38 @@ function handleEnter(event) {
   }
 }
 
+/* NEW CHAT AND SIDEBAR */
 
 function newChat() {
   conversationHistory = [];
+  selectedAgent = null;
+
+  document.getElementById("topbarTitle").textContent = "DOMERIDIAN";
 
   document.getElementById("messages").innerHTML =
     '<div class="welcome" id="welcome">' +
-    '<h1>Welcome to Digital Dominion</h1>' +
-    '<p>Your council is ready. What shall we work on today?</p>' +
+    '<div class="welcome-symbol">✳</div>' +
+    '<h1>Welcome to DOMERIDIAN</h1>' +
+    '<p>Independent intelligence. Unified purpose.</p>' +
     '</div>';
 
+  document.getElementById("message").placeholder = "Ask anything...";
   document.getElementById("status").textContent = "New conversation.";
+  document.querySelectorAll(".agent").forEach(card => {
+    card.classList.remove("active");
+  });
 }
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("collapsed");
+}
+
+function showSettings() {
+  document.getElementById("status").textContent =
+    "Settings are coming in a future update.";
+}
+
+/* LOGOUT */
 
 async function logout() {
   const { error } = await supabaseClient.auth.signOut({
@@ -536,11 +1182,14 @@ async function logout() {
   }
 
   conversationHistory = [];
-  document.getElementById("authScreen").style.display = "flex";
-  document.getElementById("authStatus").textContent = "You have logged out.";
-}
+  recoveryMode = false;
 
-loadAgents();
+  document.getElementById("authScreen").style.display = "flex";
+  showLogin();
+
+  document.getElementById("authStatus").textContent =
+    "You have logged out.";
+}
 
 loadAgents();
 </script>
